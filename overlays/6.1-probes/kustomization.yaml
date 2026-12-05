@@ -1,0 +1,15 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Stage 6.1: readiness and liveness probes for the API (/readyz, /livez), and startup, readiness and
+# liveness probes for MariaDB with the image's healthcheck.sh. The replica count stays with the HPA.
+#
+# See the readiness probe act: take MariaDB away and bring it back
+#   kubectl -n todolist scale statefulset mariadb --replicas 0   # API Pods go 0/1, no restarts
+#   kubectl -n todolist scale statefulset mariadb --replicas 1
+resources:
+  - ../6.0-hpa
+
+patches:
+  - path: api-probes-patch.yaml
+  - path: mariadb-probes-patch.yaml

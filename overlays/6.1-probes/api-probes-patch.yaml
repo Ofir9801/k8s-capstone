@@ -1,0 +1,31 @@
+# Health probes for the API (timings from the 6.1 README):
+#   readiness: GET /readyz -> 200 only while the MariaDB connection works; a failing Pod leaves the
+#              Service endpoints (and the Gateway's backends) but is not restarted
+#   liveness:  GET /livez  -> the API process answers; 3 failures, 20 s apart, restart the container
+# The wait-for-db init container from 4.1 stays: the API still doesn't start before MariaDB answers.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: todolist-api
+  namespace: todolist
+spec:
+  template:
+    spec:
+      containers:
+        - name: todolist-api
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /livez
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            timeoutSeconds: 2
+            failureThreshold: 3
