@@ -1,0 +1,24 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Stage 6.0: requests/limits for the API and web UI, and a CPU-based HPA for the API (2-8 Pods, 50%).
+# Needs Metrics Server: minikube addons enable metrics-server
+#
+# Load test (not in resources: start it on demand):
+#   kubectl create -f overlays/6.0-hpa/test-api-load-job.yaml
+#   kubectl -n todolist get hpa todolist-api-hpa -w
+resources:
+  - ../5.1-https
+  - hpa.yaml
+
+patches:
+  - path: resources-patch.yaml
+  # The HPA owns the replica count: drop the replicas: 1 inherited from 4.1. A patch that leaves the
+  # field out isn't enough (patches merge, they don't delete), and with the field in place every
+  # apply would reset the API to 1 Pod and fight the HPA.
+  - target:
+      kind: Deployment
+      name: todolist-api
+    patch: |-
+      - op: remove
+        path: /spec/replicas

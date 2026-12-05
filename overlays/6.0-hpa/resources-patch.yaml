@@ -1,0 +1,39 @@
+# CPU and memory requests and limits for the API and the web UI.
+# The HPA's 50% target is a share of the API's CPU request: 25m per Pod. A small request lets the
+# HPA react to the load test; the higher limit leaves each Pod room to burst above it.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: todolist-api
+  namespace: todolist
+spec:
+  template:
+    spec:
+      containers:
+        - name: todolist-api
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+---
+# Not autoscaled, but the Nuxt server-side renderer needs more memory than the Go API.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: todolist-nuxt
+  namespace: todolist
+spec:
+  template:
+    spec:
+      containers:
+        - name: todolist-nuxt
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
