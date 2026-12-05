@@ -39,7 +39,7 @@ and be ready to discuss these questions in class:
 2. Both routes would use the same host name. How would the Gateway decide where
    `/api/v1/todos` goes? Would the order of the routes, or of the files in
    `kustomization.yaml`, matter?
-3. In stage 5.1 (HTTPS), what would you have to change for each route? What would
+3. In the next stage, 5.1 (HTTPS), what would you have to change for each route? What would
    happen to `http://todolist.<name>.local/api/v1/todos` if you forgot one of them?
 4. What could you do with a separate API route that is awkward with a single one?
 5. What would the split cost you?

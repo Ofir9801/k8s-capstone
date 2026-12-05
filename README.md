@@ -48,7 +48,7 @@ Overlay names are `<session>.<step>-<topic>`, the same scheme as
 | [`4.1-api`](overlays/4.1-api/README.md) | Exercise: add a Todo List API that connects to the `backend` MariaDB Service and implements task create, read, update, and delete operations. |
 | [`4.2-webui`](overlays/4.2-webui/README.md) | Exercise: add a web UI Service and Deployment that uses the Todo List API. |
 | [`5.0-gateway-api`](overlays/5.0-gateway-api/README.md) | Exercise: add a Gateway and an HTTPRoute that expose the web UI at `/` and the API at `/api/v1`. |
-| [`5.1-https`](overlays/5.1-https/README.md) | On top of `5.0-gateway-api` (a side branch, not on the main path): serve the web UI and the API over HTTPS with a self-signed certificate and redirect HTTP to HTTPS. |
+| [`5.1-https`](overlays/5.1-https/README.md) | Exercise: serve the web UI and the API over HTTPS with a self-signed certificate and redirect HTTP to HTTPS. |
 | [`6.0-hpa`](overlays/6.0-hpa/README.md) | Exercise: add API resource settings and CPU-based Horizontal Pod Autoscaling. |
 | [`6.1-probes`](overlays/6.1-probes/README.md) | Exercise: add API readiness and liveness probes, and MariaDB probes with the image's `healthcheck.sh`. |
 
@@ -56,11 +56,15 @@ Overlay names are `<session>.<step>-<topic>`, the same scheme as
 
 Generating the chart from your overlays (for example with an AI assistant) is the
 recommended approach. Overlays are cumulative: each one includes every overlay before it
-(`6.1-probes` includes `6.0-hpa`, `8.1-backup` the whole main path), and `5.1-https`
-branches off `5.0-gateway-api`, so `6.0-hpa` and later do not include it.
+(`6.0-hpa` includes `5.1-https`, `8.1-backup` the whole chain), so the chart generated from
+`8.1-backup` gets every feature.
 
-Choose the base overlay to match the features you built. API, web UI and the Helm chart are mandatory;
-the rest is optional (grading: Week 8, slide 34). If you skip a feature, every later
-overlay still contains it, so remove it from the generated chart, or keep it behind a
-values toggle that is off by default. If you built HTTPS, add the `5.1-https` changes on top.
+API, web UI and the Helm chart are mandatory; the rest is optional (grading: Week 8, slide 52).
+If you skip a feature, take it out of the chain: point the next overlay's `resources:` past it.
+For example, with no HTTPS, `6.0-hpa/kustomization.yaml` lists `../5.0-gateway-api` instead of
+`../5.1-https`. If a later overlay patches something you skipped, `kubectl kustomize` fails on that
+patch; drop the patch too. For example, `8.1-backup` patches the 7.1 MariaDB policy. Check what the
+chart will get with `kubectl kustomize overlays/8.1-backup`. You can also keep a feature in the
+chart behind a values toggle that is off by default, or tell the AI assistant which features to
+include. Examples: Week 8, slide 53.
 

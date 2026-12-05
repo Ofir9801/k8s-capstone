@@ -1,6 +1,6 @@
 # Stage 6.0: Horizontal Pod Autoscaler
 
-Extend the [Gateway API layer](../5.0-gateway-api/README.md) with
+Extend the [HTTPS layer](../5.1-https/README.md) with
 CPU-based autoscaling for the Todo List API.
 
 Add resource requests and limits for the API and web UI containers, then create
@@ -9,8 +9,17 @@ replicas, a maximum of 8, and a 50% average CPU-utilization target. Configure
 scale-up to allow a 100% increase every 15 seconds and scale-down to allow a
 50% decrease every 15 seconds after a 60-second stabilization window.
 
+**Let the HPA own the replica count.** The API Deployment from 4.1 starts with `replicas: 1`.
+From this stage on, the HPA decides how many API Pods run: it starts from its minimum and grows on
+demand. So this overlay must remove `spec.replicas` from the API Deployment. Leaving the field out
+of a patch isn't enough, because Kustomize patches merge and don't delete. If the field stays, every
+`kubectl apply -k` resets the API to 1 Pod and the HPA immediately scales it back up, so Pods are
+killed and recreated on each apply. Hint: a `patches:` entry with a `target:` (the API Deployment)
+and an inline JSON patch, `op: remove`, `path: /spec/replicas`. The Helm chart does the same:
+with `hpa.enabled`, its API Deployment has no `replicas` field.
+
 This stage requires Metrics Server to provide resource metrics. Include the
-Gateway API, web UI, API, and data layers so the autoscaled
+HTTPS, Gateway API, web UI, API, and data layers so the autoscaled
 application can be deployed with:
 
 ```bash
@@ -50,3 +59,8 @@ minutes after the Job ends (60-second window, then halving every 15 seconds). If
 scale out, the load is too light for your machine: raise `parallelism` or `THREADS` in the Job.
 The final-project script (`scripts/test-final-project.sh`) repeats the configuration check on
 your Helm release.
+
+**Question.** The load Job calls the API inside the cluster (`http://todolist-api:8080/todos`), not
+through the Gateway. Would the same test work through the Gateway (`/api/v1/todos`)? Which address
+would the Job Pods use (can they resolve `todolist.bennyro.local`?), what would the Gateway change
+on the way, and would the HPA react the same way? Which other component would carry part of the load?

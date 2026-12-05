@@ -13,6 +13,12 @@ The readiness endpoint verifies the MariaDB connection; liveness only verifies
 that the API process is running. Retain the database-waiting initialization
 behavior so the API does not start before MariaDB is available.
 
+Unlike helloworld 1.4 in class, whose `/livez` hangs on purpose to show liveness at work, the
+todolist API never fails a probe on purpose: with correct probes, its Pods stay `READY 1/1` with
+no restarts. To see the readiness probe act, take its dependency away and bring it back:
+`kubectl -n todolist scale statefulset mariadb --replicas 0` (the API Pods go `0/1` and are not
+restarted), then `--replicas 1`.
+
 ## MariaDB probes (no change to the image)
 
 Add probes to the MariaDB StatefulSet as well, without building a new image. The official
