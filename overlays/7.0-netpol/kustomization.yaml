@@ -1,0 +1,13 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Stage 7.0: NetworkPolicies that allow only the traffic the todolist needs.
+#   MariaDB  <- API only (3306)
+#   API      <- web UI and Envoy proxy (8080); API -> MariaDB (3306) and DNS (53) only
+#   web UI   <- Envoy proxy only (3000)
+# Needs a CNI that enforces NetworkPolicies: Cilium (Week 7, slide 44), not minikube's kindnet.
+resources:
+  - ../6.1-probes
+  - networkpolicy-mariadb.yaml
+  - networkpolicy-api.yaml
+  - networkpolicy-webui.yaml

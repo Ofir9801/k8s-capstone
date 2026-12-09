@@ -1,0 +1,23 @@
+# Only the API Pods may connect to MariaDB (through the backend Service), on TCP 3306. Everything
+# else in the cluster, e.g. a toolbox Pod or the 4.0 test Jobs, is blocked.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mariadb-allow-api
+  namespace: todolist
+spec:
+  podSelector:                 # the MariaDB Pods
+    matchLabels:
+      app: todolist
+      tier: backend
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:         # the API Pods (and their wait-for-db init container)
+            matchLabels:
+              app: todolist
+              tier: api
+      ports:
+        - port: 3306
+          protocol: TCP

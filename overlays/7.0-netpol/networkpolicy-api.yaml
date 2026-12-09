@@ -1,0 +1,56 @@
+# The API Pods:
+#   ingress: only from the web UI Pods (the Nuxt server calls http://todolist-api:8080) and from the
+#            Envoy Gateway proxy Pods (/api/v1 from outside), on TCP 8080;
+#   egress:  only to MariaDB (TCP 3306) and to the cluster DNS (port 53).
+# Rules are about who opens a connection: replies are allowed automatically. The kubelet's probes
+# come from the node, which Cilium allows by default, so /readyz and /livez keep working.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: api-allow-ui-and-gateway
+  namespace: todolist
+spec:
+  podSelector:                 # the API Pods
+    matchLabels:
+      app: todolist
+      tier: api
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - podSelector:         # the web UI Pods, same namespace
+            matchLabels:
+              app: todolist
+              tier: frontend
+        - namespaceSelector:   # the Envoy proxy Pods (both selectors in one entry = AND)
+            matchLabels:
+              kubernetes.io/metadata.name: envoy-gateway-system
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/component: proxy
+              gateway.envoyproxy.io/owning-gateway-name: todolist
+      ports:
+        - port: 8080
+          protocol: TCP
+  egress:
+    - to:                      # MariaDB
+        - podSelector:
+            matchLabels:
+              app: todolist
+              tier: backend
+      ports:
+        - port: 3306
+          protocol: TCP
+    - to:                      # DNS: CoreDNS in kube-system, to resolve "backend"
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
