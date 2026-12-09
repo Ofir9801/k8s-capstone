@@ -4,8 +4,7 @@
 # A Component, not a patch in base: a kustomization's patches only reach the resources it
 # builds itself, and the workloads are added by the overlays. Every overlay that adds
 # workloads (4.0-data, 4.1-api, 4.2-webui) lists this component, so the workloads you
-# write need no serviceAccountName of their own. Later stages inherit the result; 7.0-rbac
-# then gives each workload its own ServiceAccount (which must carry regcred too).
+# write need no serviceAccountName of their own. Later stages inherit the result.
 apiVersion: kustomize.config.k8s.io/v1alpha1
 kind: Component
 

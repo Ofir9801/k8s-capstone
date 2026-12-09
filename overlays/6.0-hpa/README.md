@@ -16,7 +16,7 @@ of a patch isn't enough, because Kustomize patches merge and don't delete. If th
 `kubectl apply -k` resets the API to 1 Pod and the HPA immediately scales it back up, so Pods are
 killed and recreated on each apply. Hint: a `patches:` entry with a `target:` (the API Deployment)
 and an inline JSON patch, `op: remove`, `path: /spec/replicas`. The Helm chart does the same:
-with `hpa.enabled`, its API Deployment has no `replicas` field.
+its API Deployment has no `replicas` field.
 
 This stage requires Metrics Server to provide resource metrics. Include the
 HTTPS, Gateway API, web UI, API, and data layers so the autoscaled

@@ -3,7 +3,7 @@
 Build on the [Gateway API overlay](../5.0-gateway-api/README.md) and serve
 the application over HTTPS. [6.0-hpa](../6.0-hpa/README.md) and every later stage
 build on this one. In the final project, HTTPS is a chart option (graded, see Week 8). If you
-skip it, point `6.0-hpa` at `5.0-gateway-api` instead (Week 8, slide 53).
+skip it, point `6.0-hpa` at `5.0-gateway-api` instead (Week 8, slide 54).
 
 - Create a self-signed certificate for your host name, `todolist.<name-or-github-id>.local`
   (the same name the Gateway listens on: the certificate's CN and subjectAltName must match it) (with `openssl`, or with
